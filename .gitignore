@@ -29,3 +29,25 @@ Thumbs.db
 
 # Uploads
 **/uploads/
+
+# More environment files (keep the example file)
+.env.*
+!.env.example
+
+# Keys and certificates
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Secrets files
+secrets.json
+
+# Terraform (for later modules)
+*.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Editor settings
+.vscode/
