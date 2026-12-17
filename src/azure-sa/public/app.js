@@ -79,6 +79,8 @@ async function deleteFile(fileKey) {
     }
 }
 
+window.deleteFile = deleteFile;
+
 document.addEventListener('DOMContentLoaded', loadFiles);
 
 // Theme Toggle Functionality
