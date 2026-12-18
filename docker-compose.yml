@@ -1,0 +1,7 @@
+services:
+  app:
+    build: ./src/azure-sa
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./src/azure-sa/.env
