@@ -43,11 +43,19 @@ Thumbs.db
 # Secrets files
 secrets.json
 
-# Terraform (for later modules)
+# Terraform files (never commit state or secrets)
 *.tfvars
+!terraform.tfvars.example
 *.tfstate
 *.tfstate.*
 .terraform/
+.terraform.lock.hcl
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
 
 # Editor settings
 .vscode/
