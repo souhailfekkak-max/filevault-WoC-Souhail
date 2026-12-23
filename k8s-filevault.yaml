@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: filevault-config
+data:
+  AZURE_STORAGE_ACCOUNT_NAME: "filevaultsa"
+  AZURE_CONTAINER_NAME: "filevault-files"
+  PORT: "3000"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: filevault
+  labels:
+    app: filevault
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: filevault
+  template:
+    metadata:
+      labels:
+        app: filevault
+      annotations:
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: filevault-sa
+      imagePullSecrets:
+      - name: acr-secret
+      containers:
+      - name: filevault
+        image: filevaultacrjiorvy.azurecr.io/filevault:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+        envFrom:
+        - configMapRef:
+            name: filevault-config
+        env:
+        - name: AZURE_TENANT_ID
+          value: "fd34b486-36c2-42bd-a842-e69b441b9b3a"
+        - name: AZURE_CLIENT_ID
+          value: "fb7afa2c-a107-4152-9cf0-1eef2d8e533a"
+        - name: AZURE_AUTHORITY_HOST
+          value: "https://login.microsoftonline.com"
+        - name: KEYVAULT_URL
+          value: "https://filevault-kv-60427.vault.azure.net/"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: filevault-service
+  labels:
+    app: filevault
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
+    name: http
+  selector:
+    app: filevault
