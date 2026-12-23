@@ -48,6 +48,8 @@ spec:
           value: "https://login.microsoftonline.com"
         - name: KEYVAULT_URL
           value: "https://filevault-kv-60427.vault.azure.net/"
+        - name: APPINSIGHTS_INSTRUMENTATION_KEY
+          value: "69817052-5306-45c3-a8ff-ab63177f37a6"
         resources:
           requests:
             memory: "128Mi"

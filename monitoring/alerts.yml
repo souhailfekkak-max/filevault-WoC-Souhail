@@ -1,0 +1,29 @@
+groups:
+  - name: filevault-alerts
+    rules:
+      - alert: AppDown
+        expr: up{job="filevault"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "FileVault app is down"
+          description: "The FileVault application has been unavailable for more than 30 seconds"
+
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes{job="filevault"} > 200 * 1024 * 1024
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage detected"
+          description: "FileVault app is using more than 200 MB of memory"
+
+      - alert: HighCPUUsage
+        expr: rate(process_cpu_seconds_total{job="filevault"}[5m]) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "FileVault app CPU usage is above 50%"

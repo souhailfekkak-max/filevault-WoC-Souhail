@@ -4,12 +4,33 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
+// Application Insights for Azure Monitor logging
+const appInsights = require('applicationinsights');
+const instrumentationKey = process.env.APPINSIGHTS_INSTRUMENTATION_KEY || '69817052-5306-45c3-a8ff-ab63177f37a6';
+console.log(`[AppInsights] Instrumentation Key: ${instrumentationKey ? '✓ Set' : '✗ Not Set'}`);
+if (instrumentationKey) {
+    appInsights.setup(instrumentationKey).start();
+    console.log('[AppInsights] SDK initialized and started');
+} else {
+    console.log('[AppInsights] WARNING: Instrumentation key not found');
+}
+
 const { DefaultAzureCredential } = require('@azure/identity');
 const { SecretClient } = require('@azure/keyvault-secrets');
 const { BlobServiceClient } = require('@azure/storage-blob');
+const client = require('prom-client');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Prometheus metrics
+client.collectDefaultMetrics();
+const httpDuration = new client.Histogram({
+    name: 'http_request_duration_seconds',
+    help: 'Duration of HTTP requests in seconds',
+    labelNames: ['method', 'route', 'status_code'],
+    buckets: [0.05, 0.1, 0.3, 0.5, 1, 2, 5]
+});
 
 const upload = multer({ dest: 'uploads/' });
 
@@ -59,6 +80,22 @@ const initializeAzureClients = async () => {
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
+
+// Prometheus middleware to track request duration
+app.use((req, res, next) => {
+    const start = Date.now();
+    res.on('finish', () => {
+        const duration = (Date.now() - start) / 1000;
+        httpDuration.labels(req.method, req.route?.path || req.path, res.statusCode).observe(duration);
+    });
+    next();
+});
+
+// Metrics endpoint
+app.get('/metrics', async (req, res) => {
+    res.set('Content-Type', client.register.contentType);
+    res.end(await client.register.metrics());
+});
 
 app.post('/upload', upload.single('file'), async (req, res) => {
     if (!blobServiceClient) {
