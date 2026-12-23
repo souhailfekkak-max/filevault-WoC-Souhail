@@ -37,6 +37,8 @@ spec:
         envFrom:
         - configMapRef:
             name: filevault-config
+        - secretRef:
+            name: filevault-storage-secret
         env:
         - name: AZURE_TENANT_ID
           value: "fd34b486-36c2-42bd-a842-e69b441b9b3a"
